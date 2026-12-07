@@ -223,3 +223,18 @@ test('the demo is retired: no link, no listing, and the old address sends visito
   assert.equal(redirects['/demo'], '/');
   assert.equal(redirects['/demo/:path*'], '/');
 });
+
+test('year end promotion strip: first in the page, hidden until the script shows it, links and tracking', () => {
+  const strip = body.slice(body.indexOf('<aside class="promotion-strip"'), body.indexOf('</aside>') + '</aside>'.length);
+  assert.ok(strip.length > 20, 'strip present');
+  assert.match(strip, /^<aside class="promotion-strip" id="promotionStrip"[^>]*hidden/);
+  assert.ok(body.indexOf('id="promotionStrip"') < body.indexOf('class="band-dark"'));
+  assert.ok(strip.includes('MBA students: $25 to see your modeled two-year tax savings. Under $1,000, get the $25 back plus a $100 gift card.'));
+  assert.match(strip, /<a href="https:\/\/promo\.retriever\.tax\/"[^>]*data-umami-event="promotion_strip_click" data-umami-event-target="see-promotion"[^>]*>See the promotion<\/a>/);
+  assert.match(strip, /<a href="\/promotion-terms"[^>]*data-umami-event="promotion_strip_click" data-umami-event-target="terms"[^>]*>Terms apply<\/a>/);
+  assert.match(strip, /<span id="promotionPlaces">Limited places<\/span>/);
+  assert.ok(strip.includes('Ends Dec 14'));
+  assert.ok(!strip.includes('button'), 'no dismiss button');
+  assert.ok(html.includes("from '/lib/promotion-strip.js'"));
+  assert.ok(html.includes("fetch('/api/promotion-places')"));
+});

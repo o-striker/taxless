@@ -189,6 +189,15 @@
   .logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 21px; letter-spacing: -0.02em; text-decoration: none; }
   .logo img { width: 30px; height: 30px; object-fit: contain; }
 
+  /* ---------- Year end promotion strip (shown by script until December 14, 2026 11:59 p.m. ET) ---------- */
+  .promotion-strip { background: var(--gold); color: var(--green-900); font-size: 14.5px; line-height: 1.45; }
+  .promotion-strip[hidden] { display: none; }
+  .promotion-strip .wrap { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; column-gap: 14px; row-gap: 2px; padding-top: 10px; padding-bottom: 10px; text-align: center; }
+  .promotion-strip p { margin: 0; font-weight: 500; }
+  .promotion-strip a { color: var(--green-900); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .promotion-strip .promotion-details { font-size: 13px; color: rgba(10,41,25,.78); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .promotion-strip .promotion-details a { font-weight: 500; }
+
   /* ---------- Dark band: nav + live savings counter ---------- */
   .band-dark { background: radial-gradient(1200px 500px at 50% 120%, var(--green-700), var(--green-800) 60%, var(--green-900)); color: #ffffff; }
   .topnav { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 22px 0; }
@@ -427,6 +436,8 @@
   }
   @media (max-width: 720px) {
     .wrap { padding: 0 16px; }
+    .promotion-strip { font-size: 14px; }
+    .promotion-strip .wrap { padding-top: 9px; padding-bottom: 9px; }
     .topnav-links { display: none; }
     h1 { font-size: 40px; }
     h2 { font-size: 30px; }
@@ -461,6 +472,14 @@
 </style>
 </head>
 <body>
+
+<!-- ---------- Year end promotion strip: hidden here; the script below shows it until December 14, 2026 11:59 p.m. ET ---------- -->
+<aside class="promotion-strip" id="promotionStrip" aria-label="Year end promotion" hidden>
+  <div class="wrap">
+    <p>MBA students: $25 to see your modeled two-year tax savings. Under $1,000, get the $25 back plus a $100 gift card. <a href="https://promo.retriever.tax/" data-umami-event="promotion_strip_click" data-umami-event-target="see-promotion">See the promotion</a></p>
+    <span class="promotion-details"><span id="promotionPlaces">Limited places</span> · Ends Dec 14 · <a href="/promotion-terms" target="_blank" rel="noopener noreferrer" data-umami-event="promotion_strip_click" data-umami-event-target="terms">Terms apply</a></span>
+  </div>
+</aside>
 
 <!-- ---------- Dark band: nav + live savings counter ---------- -->
 <header class="band-dark">
@@ -840,6 +859,21 @@
     const board = counterMount && counterMount.querySelector('.flap-board');
     if (board) board.style.setProperty('--tiles', board.querySelectorAll('.flap-tile').length);
   });
+</script>
+
+<script type="module">
+  // Year end promotion strip: show it only while the promotion runs, then fill in the open places.
+  import { isPromotionRunning, parsePlacesOpen, placesLine } from '/lib/promotion-strip.js';
+  const promotionStrip = document.getElementById('promotionStrip');
+  if (promotionStrip && isPromotionRunning(new Date())) {
+    promotionStrip.hidden = false;
+    fetch('/api/promotion-places')
+      .then((response) => (response.status === 200 ? response.json() : null))
+      .then((json) => {
+        if (json) document.getElementById('promotionPlaces').textContent = placesLine(parsePlacesOpen(json.places_open));
+      })
+      .catch(() => {});
+  }
 </script>
 
 <script type="module" async>
