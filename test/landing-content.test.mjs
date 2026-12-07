@@ -230,7 +230,7 @@ test('year end promotion strip: first in the page, hidden until the script shows
   assert.match(strip, /^<aside class="promotion-strip" id="promotionStrip"[^>]*hidden/);
   assert.ok(body.indexOf('id="promotionStrip"') < body.indexOf('class="band-dark"'));
   assert.ok(strip.includes('MBA students: $25 to see your modeled two-year tax savings. Under $1,000, get the $25 back plus a $100 gift card.'));
-  assert.match(strip, /<a href="https:\/\/promo\.retriever\.tax\/"[^>]*data-umami-event="promotion_strip_click" data-umami-event-target="see-promotion"[^>]*>See the promotion<\/a>/);
+  assert.match(strip, /<a href="https:\/\/promo\.retriever\.tax\/\?utm_source=landing"[^>]*data-umami-event="promotion_strip_click" data-umami-event-target="see-promotion"[^>]*>See the promotion<\/a>/);
   assert.match(strip, /<a href="\/promotion-terms"[^>]*data-umami-event="promotion_strip_click" data-umami-event-target="terms"[^>]*>Terms apply<\/a>/);
   assert.match(strip, /<span id="promotionPlaces">Limited places<\/span>/);
   assert.ok(strip.includes('Ends Dec 14'));
