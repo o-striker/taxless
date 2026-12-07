@@ -17,3 +17,6 @@ node_modules/
 .vercel
 .env
 .env.*
+
+# Brainstorming mockups (superpowers visual companion)
+.superpowers/
