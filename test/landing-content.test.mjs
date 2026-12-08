@@ -239,9 +239,27 @@ test('year end promotion strip: first in the page, hidden until the script shows
   assert.ok(html.includes("fetch('/api/promotion-places')"));
 });
 
-test('hero form: full-time MBA students are pointed to the year end promotion, hidden until the script shows it', () => {
-  const form = body.slice(body.indexOf('<div id="formFields">'), body.indexOf('<div class="form-msg" id="successMsg"'));
-  assert.match(form, /<p class="promotion-route" id="promotionRoute" hidden>Full-time MBA student\? <a href="https:\/\/promo\.retriever\.tax\/\?utm_source=landing_early_access"[^>]*data-umami-event="promotion_route_click"[^>]*>See the year end promotion<\/a><\/p>/);
-  assert.ok(form.indexOf('id="submitBtn"') < form.indexOf('id="promotionRoute"'));
-  assert.ok(html.includes("document.getElementById('promotionRoute')"));
+test('year end promotion mode: the hero leads with the promotion, early access by email is the small entry below', () => {
+  const hero = body.slice(body.indexOf('<section class="hero">'), body.indexOf('</section>'));
+  assert.match(hero, /<a class="btn-gold" href="https:\/\/promo\.retriever\.tax\/\?utm_source=landing_hero" data-umami-event="promotion_hero_click" data-umami-event-target="see-promotion">See the year end promotion<\/a>/);
+  assert.match(hero, /For full-time MBA students · Ends Dec 14 · <a href="\/promotion-terms"[^>]*>Terms apply<\/a>/);
+  assert.ok(hero.indexOf('id="promotionHero"') < hero.indexOf('id="heroForm"'));
+  assert.ok(hero.includes('<p class="early-access-label" id="earlyAccessLabel">Not a full-time MBA student? Get early access by email.</p>'));
+  // The early access form still exists and still posts to the waitlist.
+  assert.ok(hero.includes('id="submitBtn"'));
+  assert.ok(!html.includes('promotionRoute'));
+});
+
+test('year end promotion mode: switched on before paint and ends with the promotion strip', async () => {
+  const { PROMOTION_END } = await import('../lib/promotion-strip.js');
+  const sectionEnd = body.indexOf('</section>');
+  const switchScript = body.slice(sectionEnd, body.indexOf('</script>', sectionEnd));
+  assert.ok(switchScript.includes(`if (Date.now() < Date.parse('${PROMOTION_END}')) document.documentElement.classList.add('promotion-on');`));
+  assert.ok(html.includes('.promotion-hero, .early-access-label { display: none; }'));
+});
+
+test('year end promotion mode: sticky and intake banner buttons open the promotion', () => {
+  assert.ok(html.includes("window.location.href = promotionUrl('landing_sticky')"));
+  assert.ok(html.includes("window.location.href = promotionUrl('landing_intake_banner')"));
+  assert.ok(html.includes("const promotionUrl = (source) => 'https://promo.retriever.tax/?utm_source=' + source;"));
 });

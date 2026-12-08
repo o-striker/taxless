@@ -272,9 +272,20 @@
   .helper { margin-top: 12px; font-size: 14px; color: var(--stone-500); }
   .fine { margin-top: 6px; font-size: 12px; color: var(--stone-500); }
   .fine a { color: var(--stone-600); }
-  .promotion-route { margin-top: 6px; font-size: 14px; color: var(--stone-600); }
-  .promotion-route[hidden] { display: none; }
-  .promotion-route a { color: var(--green-800); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  /* ---------- Year end promotion mode: the inline script after the hero adds .promotion-on to <html>
+     until December 14, 2026 11:59 p.m. ET. The promotion is the main call to action and early access
+     by email becomes a small entry below it. Without the class the page is the plain early access page. ---------- */
+  .promotion-hero, .early-access-label { display: none; }
+  .promotion-on .promotion-hero { display: block; margin-top: 32px; }
+  .promotion-hero .btn-gold { display: inline-block; text-decoration: none; font-size: 17px; padding: 15px 26px; }
+  .promotion-hero .promotion-hero-details { margin-top: 10px; font-size: 14px; color: var(--stone-600); }
+  .promotion-hero .promotion-hero-details a { color: var(--stone-600); }
+  .promotion-on .early-access-label { display: block; margin-top: 28px; font-size: 14px; color: var(--stone-600); }
+  .promotion-on .email-form { margin-top: 8px; max-width: 380px; gap: 6px; }
+  .promotion-on .email-form input { font-size: 16px; padding: 9px 12px; border-radius: 8px; }
+  .promotion-on .email-form .btn-gold { font-size: 14px; padding: 9px 14px; border-radius: 8px; background: var(--stone-100); color: var(--stone-900); border: 1px solid var(--stone-300); }
+  .promotion-on .email-form .btn-gold:hover { background: var(--stone-200); }
+  .promotion-on #heroForm .helper { display: none; }
   .form-msg { display: none; margin-top: 28px; padding: 18px 20px; border-radius: 12px; background: var(--green-50); max-width: 460px; }
   .form-msg.show { display: block; }
   .success-title { font-size: 18px; font-weight: 600; color: var(--green-700); }
@@ -524,8 +535,13 @@
       <span class="live"><b></b>Live now for graduate students</span>
       <h1>Your grad school years are an opportunity.<br>Use them.</h1>
       <p class="sub">Retriever models thousands of scenarios to show the tax strategies that may apply to you.</p>
+      <div class="promotion-hero" id="promotionHero">
+        <a class="btn-gold" href="https://promo.retriever.tax/?utm_source=landing_hero" data-umami-event="promotion_hero_click" data-umami-event-target="see-promotion">See the year end promotion</a>
+        <p class="promotion-hero-details">For full-time MBA students · Ends Dec 14 · <a href="/promotion-terms" target="_blank" rel="noopener noreferrer" data-umami-event="promotion_hero_click" data-umami-event-target="terms">Terms apply</a></p>
+      </div>
       <div id="heroForm">
         <div id="formFields">
+          <p class="early-access-label" id="earlyAccessLabel">Not a full-time MBA student? Get early access by email.</p>
           <form class="email-form" novalidate>
             <label class="sr-only" for="emailInput">Email</label>
             <input type="email" id="emailInput" name="email" placeholder="you@school.edu" autocomplete="email" required>
@@ -534,7 +550,6 @@
           <div class="field-error" id="emailError">Please enter a valid email address.</div>
           <div class="error-msg" id="errorMsg">Something went wrong. Please try again.</div>
           <p class="helper">We'll email you early access.</p>
-          <p class="promotion-route" id="promotionRoute" hidden>Full-time MBA student? <a href="https://promo.retriever.tax/?utm_source=landing_early_access" data-umami-event="promotion_route_click">See the year end promotion</a></p>
           <p class="fine">By submitting, you agree to our <a href="/terms" target="_blank" rel="noopener noreferrer">Terms</a> and <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</p>
         </div>
         <div class="form-msg" id="successMsg" role="status">
@@ -575,6 +590,11 @@
       <p class="shot-caption">Illustrative example with sample data.</p>
     </div>
   </section>
+  <script>
+    // Year end promotion mode until December 14, 2026 11:59 p.m. ET. Same end as PROMOTION_END in
+    // /lib/promotion-strip.js (a test keeps them equal). Runs before paint, so the layout never flashes.
+    if (Date.now() < Date.parse('2026-12-15T05:00:00Z')) document.documentElement.classList.add('promotion-on');
+  </script>
 </div>
 
 <!-- ---------- How it works ---------- -->
@@ -779,7 +799,16 @@
     new IntersectionObserver(([entry]) => { footerOn = entry.isIntersecting; updateSticky(); })
       .observe(document.querySelector('footer'));
   }
+  // While the year end promotion runs, the sticky and intake banner buttons open the promotion
+  // instead of scrolling back to the early access form.
+  const promotionOn = document.documentElement.classList.contains('promotion-on');
+  const promotionUrl = (source) => 'https://promo.retriever.tax/?utm_source=' + source;
+  if (promotionOn) {
+    document.querySelectorAll('.sticky-go').forEach(btn => { btn.textContent = 'See the promotion'; });
+    document.getElementById('intakeBannerCta').textContent = 'See the promotion';
+  }
   document.querySelectorAll('.sticky-go').forEach(btn => btn.addEventListener('click', () => {
+    if (promotionOn) { window.location.href = promotionUrl('landing_sticky'); return; }
     heroForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
     if (document.getElementById('formFields').style.display !== 'none') emailInput.focus({ preventScroll: true });
   }));
@@ -810,6 +839,7 @@
   document.getElementById('intakeBannerClose').addEventListener('click', () => setBanner(false));
   document.getElementById('intakeBannerCta').addEventListener('click', () => {
     setBanner(false);
+    if (promotionOn) { window.location.href = promotionUrl('landing_intake_banner'); return; }
     heroForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
     if (document.getElementById('formFields').style.display !== 'none') emailInput.focus({ preventScroll: true });
   });
@@ -869,9 +899,6 @@
   // Year end promotion strip: show it only while the promotion runs, then fill in the open places.
   import { isPromotionRunning, parsePlacesOpen, placesLine } from '/lib/promotion-strip.js';
   const promotionStrip = document.getElementById('promotionStrip');
-  // The hero form's line pointing full-time MBA students to the promotion follows the same dates.
-  const promotionRoute = document.getElementById('promotionRoute');
-  if (promotionRoute && isPromotionRunning(new Date())) promotionRoute.hidden = false;
   if (promotionStrip && isPromotionRunning(new Date())) {
     promotionStrip.hidden = false;
     fetch('/api/promotion-places')
