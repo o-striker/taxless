@@ -238,3 +238,10 @@ test('year end promotion strip: first in the page, hidden until the script shows
   assert.ok(html.includes("from '/lib/promotion-strip.js'"));
   assert.ok(html.includes("fetch('/api/promotion-places')"));
 });
+
+test('hero form: full-time MBA students are pointed to the year end promotion, hidden until the script shows it', () => {
+  const form = body.slice(body.indexOf('<div id="formFields">'), body.indexOf('<div class="form-msg" id="successMsg"'));
+  assert.match(form, /<p class="promotion-route" id="promotionRoute" hidden>Full-time MBA student\? <a href="https:\/\/promo\.retriever\.tax\/\?utm_source=landing_early_access"[^>]*data-umami-event="promotion_route_click"[^>]*>See the year end promotion<\/a><\/p>/);
+  assert.ok(form.indexOf('id="submitBtn"') < form.indexOf('id="promotionRoute"'));
+  assert.ok(html.includes("document.getElementById('promotionRoute')"));
+});
