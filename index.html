@@ -272,6 +272,9 @@
   .helper { margin-top: 12px; font-size: 14px; color: var(--stone-500); }
   .fine { margin-top: 6px; font-size: 12px; color: var(--stone-500); }
   .fine a { color: var(--stone-600); }
+  .promotion-route { margin-top: 6px; font-size: 14px; color: var(--stone-600); }
+  .promotion-route[hidden] { display: none; }
+  .promotion-route a { color: var(--green-800); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
   .form-msg { display: none; margin-top: 28px; padding: 18px 20px; border-radius: 12px; background: var(--green-50); max-width: 460px; }
   .form-msg.show { display: block; }
   .success-title { font-size: 18px; font-weight: 600; color: var(--green-700); }
@@ -531,6 +534,7 @@
           <div class="field-error" id="emailError">Please enter a valid email address.</div>
           <div class="error-msg" id="errorMsg">Something went wrong. Please try again.</div>
           <p class="helper">We'll email you early access.</p>
+          <p class="promotion-route" id="promotionRoute" hidden>Full-time MBA student? <a href="https://promo.retriever.tax/?utm_source=landing_early_access" data-umami-event="promotion_route_click">See the year end promotion</a></p>
           <p class="fine">By submitting, you agree to our <a href="/terms" target="_blank" rel="noopener noreferrer">Terms</a> and <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</p>
         </div>
         <div class="form-msg" id="successMsg" role="status">
@@ -865,6 +869,9 @@
   // Year end promotion strip: show it only while the promotion runs, then fill in the open places.
   import { isPromotionRunning, parsePlacesOpen, placesLine } from '/lib/promotion-strip.js';
   const promotionStrip = document.getElementById('promotionStrip');
+  // The hero form's line pointing full-time MBA students to the promotion follows the same dates.
+  const promotionRoute = document.getElementById('promotionRoute');
+  if (promotionRoute && isPromotionRunning(new Date())) promotionRoute.hidden = false;
   if (promotionStrip && isPromotionRunning(new Date())) {
     promotionStrip.hidden = false;
     fetch('/api/promotion-places')
